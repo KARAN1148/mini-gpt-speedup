@@ -1,0 +1,5 @@
+A library is more than a room full of books. It is a place where a person can sit quietly and follow a question as far as it leads. Students come to prepare for examinations, older people read the morning newspapers, and children discover stories they did not know existed. In many towns the library is also one of the few places where nobody is expected to buy anything.
+
+Rain changes the way a city moves. Buses slow down, shopkeepers pull their goods back from the pavement, and people who rarely speak to one another stand together under the same roof waiting for the water to stop. Farmers watch the sky with a different kind of attention, because a good season depends on when the rain arrives as much as on how much of it falls.
+
+Learning to program is mostly learning to be patient with mistakes. The computer does exactly what it is told, which is not always what the writer intended. A careful programmer reads the error message, forms a guess about the cause, and tests that guess with a small experiment before changing anything large.
