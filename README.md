@@ -1,33 +1,34 @@
-# Making GPT-2 faster and smaller on a CPU
+# Making GPT-2 faster on a CPU with a KV cache
 
-GPT-2 small written from scratch in PyTorch, then optimised step by step.
-Every change is measured for speed, size and quality.
+GPT-2 small implemented in PyTorch, then optimised and measured.
 
-## Status
-- [x] Baseline GPT-2, checked against Hugging Face
-- [ ] KV cache
-- [ ] int8 weight quantization
-- [ ] Results and analysis
+## Results (laptop CPU)
+
+| Tokens generated | Baseline (tok/s) | KV cache (tok/s) | Speed-up |
+|---|---|---|---|
+| 32 | 12.6 | 18.5 | 1.5x |
+| 128 | 5.4 | 18.2 | 3.4x |
+| 256 | 2.9 | 17.6 | 6.1x |
+
+Model size (498 MB) and perplexity (28.16) are the same with and without the cache.
+
+## Why it works
+Without a cache, keys and values for all earlier tokens are recomputed for every new token.
+With a cache, they are stored and only the new token is computed, so the gain grows with length.
 
 ## Run
     pip install -r requirements.txt
     python -m pytest
-    python generate.py "Once upon a time"
+    python generate.py "Once upon a time" --cache
     python benchmark.py
 
-## Results
-_Paste the table from `results.md` here, with your machine details._
-
-## What I learned
-_In your own words: why does the KV cache help more for longer outputs?
-What did int8 change, and what did it not change?_
+## Status
+- [x] Baseline GPT-2
+- [x] KV cache
+- [ ] int8 quantization
 
 ## Limitations
-- Greedy decoding, batch size 1 in the benchmark, CPU only
-- Perplexity is measured on a very small text, so treat small differences with caution
-- int8 weights are converted back to float before multiplying, so this saves
-  stored size; do not expect it to be faster
+CPU only, one prompt at a time, greedy decoding, small evaluation text.
 
 ## Credits
-Baseline, tests and benchmark started from an AI-written starter.
-KV cache and quantization: _your name, once you have written them_.
+Starter code was written with AI. The KV cache was added with step-by-step AI guidance.

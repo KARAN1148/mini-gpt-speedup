@@ -25,15 +25,15 @@ class Attention(nn.Module):
             #      the new k and v along the time dimension.
             #   b. Return the joined (k, v) as the new cache.
             #   c. Fix the mask below: q has T positions, but k now has more.
-            raise NotImplementedError("KV cache not written yet")
-
+            if past is not None:
+                old_k, old_v = past
+                k = torch.cat([old_k, k], dim=2)
+                v = torch.cat([old_v, v], dim=2)
         att = q @ k.transpose(-2, -1) / math.sqrt(k.size(-1))
-        mask = torch.ones(T, T, dtype=torch.bool, device=x.device).tril()
+        mask = torch.ones(T, k.size(2), dtype=torch.bool, device=x.device).tril(k.size(2) - T)
         att = att.masked_fill(~mask, float("-inf")).softmax(dim=-1)
         y = (att @ v).transpose(1, 2).reshape(B, T, C)
-        return self.proj(y), None
-
-
+        return self.proj(y), (k, v)
 class Block(nn.Module):
     def __init__(self, n_embd, n_head):
         super().__init__()
@@ -61,8 +61,7 @@ class GPT(nn.Module):
 
     def forward(self, idx, past=None, use_cache=False):
         """idx: (batch, time) token ids. Returns (logits, cache)."""
-        # TODO 2 (KV cache): with a cache, the new tokens do not start at position 0.
-        pos = torch.arange(idx.size(1), device=idx.device)
+        pos = torch.arange(idx.size(1), device=idx.device) + (0 if past is None else past[0][0].size(2))
         x = self.wte(idx) + self.wpe(pos)
 
         cache = []
@@ -73,7 +72,6 @@ class GPT(nn.Module):
         # GPT-2 reuses the token embedding matrix as the output layer
         logits = F.linear(self.ln_f(x), self.wte.weight)
         return logits, cache if use_cache else None
-
 
 def from_hf(hf):
     """Copy the weights of a Hugging Face GPT2LMHeadModel into our model."""
